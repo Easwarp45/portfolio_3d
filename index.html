@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+
+    <!-- ── Primary SEO ──────────────────────────────────────────────────── -->
+    <title>Easwaramurthy P | Software Developer &amp; Full Stack Engineer</title>
+    <meta name="description" content="Interactive 3D portfolio of Easwaramurthy P — Computer Science undergraduate specialising in full-stack web, mobile, SaaS, and AI-powered applications. Built with React, Next.js, Flutter, Node.js, Django, Supabase &amp; PostgreSQL." />
+    <meta name="author" content="Easwaramurthy P" />
+    <meta name="keywords" content="Easwaramurthy, portfolio, full stack engineer, React, Next.js, TypeScript, Flutter, Supabase, PostgreSQL, software developer, Chennai" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://easwarpanneerselvam.dev/" />
+
+    <!-- ── Open Graph ───────────────────────────────────────────────────── -->
+    <meta property="og:type"        content="website" />
+    <meta property="og:url"         content="https://easwarpanneerselvam.dev/" />
+    <meta property="og:title"       content="Easwaramurthy P | Software Developer &amp; Full Stack Engineer" />
+    <meta property="og:description" content="Interactive 3D road-trip portfolio — explore full-stack projects, tech stack, and career milestones as the lime green supercar drives through a procedurally generated road." />
+    <meta property="og:image"       content="https://easwarpanneerselvam.dev/og-preview.png" />
+    <meta property="og:locale"      content="en_IN" />
+
+    <!-- ── Twitter / X Card ─────────────────────────────────────────────── -->
+    <meta name="twitter:card"        content="summary_large_image" />
+    <meta name="twitter:title"       content="Easwaramurthy P | Software Developer &amp; Full Stack Engineer" />
+    <meta name="twitter:description" content="Interactive 3D portfolio — React, Flutter, TypeScript, Node.js, Supabase, Django, PostgreSQL." />
+    <meta name="twitter:image"       content="https://easwarpanneerselvam.dev/og-preview.png" />
+
+    <!-- ── Fonts ────────────────────────────────────────────────────────── -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Plus Jakarta Sans (display/headings) + Inter (body/mono) -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- ── Reduced-motion hint consumed by CSS / JS ─────────────────────── -->
+    <style>
+      /* Honour OS-level reduced-motion preference across all transitions */
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+
+      /* Custom bounce for scroll hint (only when motion is OK) */
+      @keyframes bounce-slow {
+        0%, 100% { transform: translateY(0) translateX(-50%); }
+        50%       { transform: translateY(-8px) translateX(-50%); }
+      }
+      .animate-bounce-slow { animation: bounce-slow 2.2s ease-in-out infinite; }
+
+      /* Prevent FOUC — match Tailwind bg */
+      html, body, #root { margin: 0; padding: 0; background: #020617; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
