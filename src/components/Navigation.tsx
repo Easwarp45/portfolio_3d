@@ -18,12 +18,14 @@ function getActiveIdx(p: number): number {
   return 4;
 }
 
-export function Navigation() {
+export function Navigation({ fallback = false }: { fallback?: boolean } = {}) {
   const [progress, setProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
+  const [active2DIdx, setActive2DIdx] = useState(0);
   const dev = portfolioData.developer;
 
   useEffect(() => {
+    if (fallback) return;
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setProgress(max > 0 ? window.scrollY / max : 0);
@@ -32,14 +34,45 @@ export function Navigation() {
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [fallback]);
 
-  const jumpTo = (t: number) => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    if (max > 0) window.scrollTo({ top: t * max, behavior: 'smooth' });
+  useEffect(() => {
+    if (!fallback) return;
+    const onScroll2D = () => {
+      setScrolled(window.scrollY > 20);
+      const scrollY = window.scrollY;
+      const offsets = NAV_ITEMS.map((item) => {
+        const id = item.label === 'Start' ? 'start' : item.label.toLowerCase();
+        const el = document.getElementById(id);
+        return {
+          label: item.label,
+          offset: el ? Math.abs(el.offsetTop - scrollY - 120) : Infinity,
+        };
+      });
+      const closest = offsets.reduce((min, cur) => (cur.offset < min.offset ? cur : min), offsets[0]);
+      const idx = NAV_ITEMS.findIndex((item) => item.label === closest.label);
+      setActive2DIdx(idx >= 0 ? idx : 0);
+    };
+
+    window.addEventListener('scroll', onScroll2D, { passive: true });
+    onScroll2D();
+    return () => window.removeEventListener('scroll', onScroll2D);
+  }, [fallback]);
+
+  const jumpTo = (item: typeof NAV_ITEMS[number]) => {
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    if (fallback) {
+      const elementId = item.label === 'Start' ? 'start' : item.label.toLowerCase();
+      document.getElementById(elementId)?.scrollIntoView({ behavior });
+    } else {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (max > 0) {
+        window.scrollTo({ top: item.t * max, behavior });
+      }
+    }
   };
 
-  const activeIdx = getActiveIdx(progress);
+  const activeIdx = fallback ? active2DIdx : getActiveIdx(progress);
 
   return (
     <header
@@ -55,7 +88,7 @@ export function Navigation() {
 
         {/* ── Brand ─────────────────────────────────────────────────────── */}
         <button
-          onClick={() => jumpTo(0)}
+          onClick={() => jumpTo(NAV_ITEMS[0])}
           aria-label="Go to start"
           className="flex items-center gap-2.5 rounded-lg p-1 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 cursor-pointer"
         >
@@ -84,7 +117,7 @@ export function Navigation() {
             return (
               <button
                 key={item.label}
-                onClick={() => jumpTo(item.t)}
+                onClick={() => jumpTo(item)}
                 aria-label={`Navigate to ${item.label}`}
                 aria-current={isActive ? 'step' : undefined}
                 className={[

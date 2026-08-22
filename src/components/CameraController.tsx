@@ -22,7 +22,9 @@ export const CameraController: React.FC<CameraControllerProps> = ({ scrollProgre
     let delta = target - prev;
     if (delta > 0.5)  delta -= 1;
     if (delta < -0.5) delta += 1;
-    smoothT.current = prev + delta * 0.10;   // gentle lerp on continuous axis
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    smoothT.current = reducedMotion ? target : prev + delta * 0.10;   // skip lerp if reduced motion is enabled
 
     const t = ((smoothT.current % 1) + 1) % 1;
 
@@ -38,33 +40,33 @@ export const CameraController: React.FC<CameraControllerProps> = ({ scrollProgre
     const isPortrait = aspect < 1.0;
     const isMobile   = width < 768;
 
-    // Mobile (portrait) needs a wider pullback so signs fit
-    const distanceOffset = isPortrait || isMobile ? -22.0 : -15.0;
-    const heightOffset   = isPortrait || isMobile ?  11.5 :  8.0;
-    const sideOffset     = isPortrait || isMobile ?   8.0 :  3.0;
-    const targetFov      = isPortrait || isMobile ?  52   :  45;
+    // Cinematic chase presets: height closer to roof level, 10-15 degrees tilt
+    const distanceOffset = isPortrait || isMobile ? -18.0 : -15.0;
+    const heightOffset   = isPortrait || isMobile ?  4.2  :  3.6;
+    const sideOffset     = isPortrait || isMobile ?  2.8  :  2.4;
+    const targetFov      = isPortrait || isMobile ?  50   :  42;
 
     // ── Dynamic FOV lerp ──────────────────────────────────────────────────
     const persCam = camera as THREE.PerspectiveCamera;
     if (persCam.isPerspectiveCamera) {
-      persCam.fov = THREE.MathUtils.lerp(persCam.fov, targetFov, 0.06);
+      persCam.fov = reducedMotion ? targetFov : THREE.MathUtils.lerp(persCam.fov, targetFov, 0.06);
       persCam.updateProjectionMatrix();
     }
 
-    // ── Camera position (15 behind, 8 above, 3 right) ────────────────────
+    // ── Camera position (chase camera) ────────────────────
     const targetCamPos = new THREE.Vector3()
       .copy(carPos)
       .addScaledVector(tangent, distanceOffset)
       .add(new THREE.Vector3(0, heightOffset, 0))
       .addScaledVector(normal, sideOffset);
 
-    // ── Look-ahead target (6 units forward, 1.5 above car) ───────────────
+    // ── Look-ahead target (6 units forward, 1.1 above car) ───────────────
     const lookAheadT   = ((smoothT.current + 0.014) % 1 + 1) % 1;
     const lookAheadPos = roadCurve.getPointAt(lookAheadT || 1e-6);
-    const targetLookAt = lookAheadPos.clone().add(new THREE.Vector3(0, 1.5, 0));
+    const targetLookAt = lookAheadPos.clone().add(new THREE.Vector3(0, 1.1, 0));
 
-    // ── Apply — snap on first frame, lerp afterwards ──────────────────────
-    const lerpFactor = 0.06;   // calmer than 0.08 → steadier while reading HUD
+    // ── Apply — snap on first frame/reduced motion, lerp afterwards ──────────
+    const lerpFactor = reducedMotion ? 1.0 : 0.06;   // snap camera if reduced motion is enabled
     if (isFirstFrame.current) {
       camera.position.copy(targetCamPos);
       camera.lookAt(targetLookAt);

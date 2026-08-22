@@ -8,7 +8,15 @@ import * as THREE from 'three';
 interface SceneProps {
   scrollProgress: number;
   onSelectProject: (project: any) => void;
+  onSceneReady?: () => void;
 }
+
+const SceneReadyNotifier: React.FC<{ onReady: () => void }> = ({ onReady }) => {
+  React.useEffect(() => {
+    onReady();
+  }, [onReady]);
+  return null;
+};
 
 // ── Loading fallback — shown while JS bundles load (outside Canvas) ──────────
 export function SceneLoader() {
@@ -28,7 +36,7 @@ export function SceneLoader() {
   );
 }
 
-export const Scene: React.FC<SceneProps> = ({ scrollProgress, onSelectProject }) => {
+export const Scene: React.FC<SceneProps> = ({ scrollProgress, onSelectProject, onSceneReady }) => {
   return (
     <Canvas
       shadows
@@ -45,7 +53,7 @@ export const Scene: React.FC<SceneProps> = ({ scrollProgress, onSelectProject })
       style={{ pointerEvents: 'auto' }}
     >
       <color attach="background" args={['#bfdbfe']} />
-      <fog attach="fog" args={['#bfdbfe', 60, 300]} />
+      <fog attach="fog" args={['#bfdbfe', 45, 180]} />
 
       {/* Warm ambient fill */}
       <ambientLight intensity={0.85} color="#fff8f0" />
@@ -79,6 +87,7 @@ export const Scene: React.FC<SceneProps> = ({ scrollProgress, onSelectProject })
       <Suspense fallback={null}>
         <RoadEnvironment onSelectProject={onSelectProject} />
         <Car scrollProgress={scrollProgress} />
+        {onSceneReady && <SceneReadyNotifier onReady={onSceneReady} />}
       </Suspense>
 
       {/* Camera controller runs every frame — no suspense needed */}
