@@ -90,68 +90,98 @@ export const Car: React.FC<CarProps> = ({ scrollProgress }) => {
       {/* Dynamic Suspension Pitch & Roll Container */}
       <group rotation={[currentSquat.current, 0, currentRoll.current]}>
         
-        {/* Lime Green Supercar Wedge Body */}
-        <mesh position={[0, 0.45, 0]} castShadow>
-          <boxGeometry args={[2.2, 0.45, 4.6]} />
-          <meshStandardMaterial color="#62d836" roughness={0.2} metalness={0.15} />
+        {/* Underbody Chassis */}
+        <mesh position={[0, 0.4, 0]} castShadow receiveShadow>
+          <boxGeometry args={[1.7, 0.28, 3.6]} />
+          <meshStandardMaterial color="#1f2937" roughness={0.9} />
         </mesh>
 
-        {/* Front Nose Slope */}
-        <mesh position={[0, 0.32, 2.3]} rotation={[0.22, 0, 0]} castShadow>
-          <boxGeometry args={[2.0, 0.3, 0.8]} />
-          <meshStandardMaterial color="#54cc29" roughness={0.2} metalness={0.15} />
+        {/* Main Hatchback Body */}
+        <mesh position={[0, 0.68, 0]} castShadow receiveShadow>
+          <boxGeometry args={[1.78, 0.48, 3.5]} />
+          <meshStandardMaterial color="#22c55e" roughness={0.2} metalness={0.1} />
         </mesh>
 
-        {/* Dark Tinted Glass Canopy */}
-        <mesh position={[0, 0.82, -0.2]} castShadow>
-          <boxGeometry args={[1.7, 0.5, 2.3]} />
-          <meshStandardMaterial color="#09090b" roughness={0.1} metalness={0.8} />
+        {/* Front Hood Slope */}
+        <mesh position={[0, 0.62, 1.25]} rotation={[0.15, 0, 0]} castShadow>
+          <boxGeometry args={[1.74, 0.40, 1.1]} />
+          <meshStandardMaterial color="#22c55e" roughness={0.2} metalness={0.1} />
         </mesh>
 
-        {/* Matte Black Front Splitter */}
-        <mesh position={[0, 0.15, 2.35]}>
-          <boxGeometry args={[2.1, 0.1, 0.6]} />
-          <meshStandardMaterial color="#18181b" roughness={0.9} />
+        {/* Front Grill bumper */}
+        <mesh position={[0, 0.48, 1.76]}>
+          <boxGeometry args={[1.80, 0.26, 0.2]} />
+          <meshStandardMaterial color="#111827" roughness={0.9} />
         </mesh>
 
-        {/* Rear Diffuser */}
-        <mesh position={[0, 0.22, -2.3]}>
-          <boxGeometry args={[2.1, 0.25, 0.3]} />
-          <meshStandardMaterial color="#18181b" roughness={0.9} />
+        {/* Cabin Glass Canopy */}
+        <mesh position={[0, 1.18, -0.2]} castShadow>
+          <boxGeometry args={[1.44, 0.58, 1.8]} />
+          <meshStandardMaterial color="#0f172a" roughness={0.05} metalness={0.9} />
+        </mesh>
+
+        {/* Windshield Glass Slope */}
+        <mesh position={[0, 1.12, 0.7]} rotation={[-0.55, 0, 0]} castShadow>
+          <boxGeometry args={[1.40, 0.62, 0.05]} />
+          <meshStandardMaterial color="#0f172a" roughness={0.05} metalness={0.9} />
+        </mesh>
+
+        {/* Roof Spoiler accent */}
+        <mesh position={[0, 1.48, -0.4]} castShadow>
+          <boxGeometry args={[1.34, 0.05, 1.1]} />
+          <meshStandardMaterial color="#1f2937" roughness={0.8} />
         </mesh>
 
         {/* Headlights */}
-        <mesh position={[0.75, 0.48, 2.3]}>
-          <boxGeometry args={[0.35, 0.1, 0.1]} />
+        <mesh position={[0.62, 0.62, 1.78]}>
+          <boxGeometry args={[0.26, 0.10, 0.06]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
-        <mesh position={[-0.75, 0.48, 2.3]}>
-          <boxGeometry args={[0.35, 0.1, 0.1]} />
+        <mesh position={[-0.62, 0.62, 1.78]}>
+          <boxGeometry args={[0.26, 0.10, 0.06]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
 
+        {/* Tail lights */}
+        <mesh position={[0.62, 0.68, -1.72]}>
+          <boxGeometry args={[0.26, 0.10, 0.06]} />
+          <meshBasicMaterial color="#ef4444" />
+        </mesh>
+        <mesh position={[-0.62, 0.68, -1.72]}>
+          <boxGeometry args={[0.26, 0.10, 0.06]} />
+          <meshBasicMaterial color="#ef4444" />
+        </mesh>
+
         {/* Wheels */}
-        {[-1.15, 1.15].map((x, i) => (
+        {[-0.92, 0.92].map((x, i) => (
           <React.Fragment key={i}>
             {/* Front */}
             <mesh
               ref={(el) => { if (el) wheelsRef.current[i * 2] = el; }}
-              position={[x, 0.35, 1.4]}
+              position={[x, 0.38, 1.1]}
               rotation={[0, 0, Math.PI / 2]}
               castShadow
             >
-              <cylinderGeometry args={[0.35, 0.35, 0.3, 16]} />
-              <meshStandardMaterial color="#27272a" roughness={0.8} />
+              <cylinderGeometry args={[0.38, 0.38, 0.28, 16]} />
+              <meshStandardMaterial color="#27272a" roughness={0.85} />
+              <mesh position={[0, x > 0 ? 0.15 : -0.15, 0]}>
+                <cylinderGeometry args={[0.22, 0.22, 0.05, 10]} />
+                <meshStandardMaterial color="#e2e8f0" metalness={0.8} roughness={0.2} />
+              </mesh>
             </mesh>
             {/* Rear */}
             <mesh
               ref={(el) => { if (el) wheelsRef.current[i * 2 + 1] = el; }}
-              position={[x, 0.38, -1.4]}
+              position={[x, 0.38, -1.1]}
               rotation={[0, 0, Math.PI / 2]}
               castShadow
             >
-              <cylinderGeometry args={[0.38, 0.38, 0.35, 16]} />
-              <meshStandardMaterial color="#27272a" roughness={0.8} />
+              <cylinderGeometry args={[0.38, 0.38, 0.32, 16]} />
+              <meshStandardMaterial color="#27272a" roughness={0.85} />
+              <mesh position={[0, x > 0 ? 0.17 : -0.17, 0]}>
+                <cylinderGeometry args={[0.22, 0.22, 0.05, 10]} />
+                <meshStandardMaterial color="#e2e8f0" metalness={0.8} roughness={0.2} />
+              </mesh>
             </mesh>
           </React.Fragment>
         ))}
